@@ -4,9 +4,14 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../app/desktop.dart';
+import '../services/server/transport_stub.dart' if (dart.library.js_interop) '../services/server/transport_web.dart' as net;
 import '../theme/app_colors.dart';
 
 bool blurEffects = true;
+
+/// Blurring what scrolls underneath is redone on every frame. In the home screen
+/// web app that is what makes scrolling stutter, so there the bars are plain.
+final bool liveBlur = !net.onDevice;
 bool fineEffects = false;
 
 final sheetRecede = ValueNotifier<double>(0);
@@ -334,13 +339,15 @@ class _EdgeBlurState extends State<EdgeBlur> {
   Widget build(BuildContext context) {
     final gc = context.gc;
     final program = _program;
+    // Without the blur a title needs a solid ground, or it mixes with the text below.
+    final solid = widget.top && !liveBlur;
     return IgnorePointer(
       child: SizedBox(
         height: widget.height,
         child: Stack(
           children: [
-            if (!blurEffects)
-              const SizedBox.shrink()
+            if (!blurEffects || !liveBlur)
+              const Positioned.fill(child: SizedBox.shrink())
             else if (program != null)
               for (final f in _layers(program, edgeBlurRaster.value ?? MediaQuery.devicePixelRatioOf(context)))
                 Positioned.fill(
@@ -355,9 +362,9 @@ class _EdgeBlurState extends State<EdgeBlur> {
                     begin: widget.top ? Alignment.topCenter : Alignment.bottomCenter,
                     end: widget.top ? Alignment.bottomCenter : Alignment.topCenter,
                     colors: [
-                      for (final a in const [0.82, 0.62, 0.38, 0.17, 0.05, 0.0]) gc.bg.withValues(alpha: a * widget.shade),
+                      for (final a in solid ? const [0.98, 0.97, 0.94, 0.7, 0.3, 0.0] : const [0.82, 0.62, 0.38, 0.17, 0.05, 0.0]) gc.bg.withValues(alpha: a * widget.shade),
                     ],
-                    stops: const [0, 0.2, 0.42, 0.64, 0.84, 1],
+                    stops: solid ? const [0, 0.5, 0.74, 0.86, 0.94, 1] : const [0, 0.2, 0.42, 0.64, 0.84, 1],
                   ),
                 ),
               ),
@@ -416,12 +423,12 @@ class GlassSurface extends StatelessWidget {
     return ClipRRect(
       borderRadius: shape,
       child: BackdropFilter.grouped(
-        enabled: blurEffects,
+        enabled: blurEffects && liveBlur,
         filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: shape,
-            color: blurEffects ? tint ?? gc.bgRaised.withValues(alpha: dark ? 0.66 : 0.74) : gc.bgRaised,
+            color: blurEffects && liveBlur ? tint ?? gc.bgRaised.withValues(alpha: dark ? 0.66 : 0.74) : gc.bgRaised,
           ),
           child: DecoratedBox(
             decoration: BoxDecoration(

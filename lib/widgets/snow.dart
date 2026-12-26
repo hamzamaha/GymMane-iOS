@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import '../services/server/transport_stub.dart' if (dart.library.js_interop) '../services/server/transport_web.dart' as net;
 
 class FlakeSprites {
   FlakeSprites._();
@@ -563,6 +564,8 @@ class SnowLayerState extends State<SnowLayer> with SingleTickerProviderStateMixi
   }
 
   void _onTick(Duration now) {
+    // Every flake redraws the whole page on the web: half the frames are enough.
+    if (net.onDevice && _last != Duration.zero && (now - _last).inMilliseconds < 30) return;
     var dt = _last == Duration.zero ? 0.016 : (now - _last).inMicroseconds / 1e6;
     if (dt <= 0 || dt > 0.25) dt = 0.016;
     _last = now;

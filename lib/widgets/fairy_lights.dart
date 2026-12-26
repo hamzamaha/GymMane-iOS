@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import '../services/server/transport_stub.dart' if (dart.library.js_interop) '../services/server/transport_web.dart' as net;
 
 class FairyLights extends StatefulWidget {
   const FairyLights({super.key, required this.child, this.spans = 3, this.sag = 18, this.top = -6, this.items = 0, this.itemWidth = 66});
@@ -237,6 +238,7 @@ class _FairyLightsState extends State<FairyLights> with SingleTickerProviderStat
   }
 
   void _tick(Duration now) {
+    if (net.onDevice && _last != Duration.zero && (now - _last).inMilliseconds < 30) return;
     final dt = _last == Duration.zero ? 1 / 60 : ((now - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 30);
     _last = now;
     _t += dt;
