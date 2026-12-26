@@ -28,11 +28,10 @@ jobs:
       - run: node scripts/build_web.mjs /
       - name: Prepare the version before and after
         run: |
-          git fetch -q origin main
           mkdir -p check/after check/before
           cp -R build/web/ check/after/ && cp -R build/web/ check/before/
-          git show origin/main:web/gm_boot.js > check/before/gm_boot.js
-          git show origin/main:web/index.html | sed 's#\$FLUTTER_BASE_HREF#/#' > check/before/index.html
+          git show 54ff044febbd190e9e017c1bee789453cc66b150:web/gm_boot.js > check/before/gm_boot.js
+          git show 54ff044febbd190e9e017c1bee789453cc66b150:web/index.html | sed 's#\$FLUTTER_BASE_HREF#/#' > check/before/index.html
           cat > dbg.html <<'HTML'
           <script>(function(){var d=document.createElement('pre');d.style.cssText='position:fixed;left:8px;top:120px;z-index:99;color:#0f0;font:11px monospace;pointer-events:none;margin:0';document.body.appendChild(d);var t='';
           ['touchstart'].forEach(function(e){window.addEventListener(e,function(x){var p=x.touches[0];t+='\ntouch y='+Math.round(p.clientY)+' '+x.target.nodeName},{capture:true,passive:true})});
