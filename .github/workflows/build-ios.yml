@@ -36,6 +36,15 @@ jobs:
 
       - run: flutter config --enable-swift-package-manager
       - run: flutter pub get
+
+      # app_settings 8.0.3 says iOS 12 but depends on FlutterFramework, which
+      # needs 13, so Xcode refuses it. The app itself targets iOS 15.
+      - name: Correct the app_settings minimum iOS version
+        run: |
+          f=$(ls "${PUB_CACHE:-$HOME/.pub-cache}"/hosted/pub.dev/app_settings-*/ios/app_settings/Package.swift)
+          sed -i '' 's/\.iOS("12\.0")/.iOS("13.0")/' "$f"
+          grep -n '\.iOS("13.0")' "$f"
+
       - run: flutter build ios --release --no-codesign
 
       # No certificate lives here. The ad-hoc signature only carries the
