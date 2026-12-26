@@ -4,6 +4,36 @@
   'use strict';
   window.gmOnDevice = true;
 
+  // ---- one size for what is drawn and what can be touched
+  // Flutter swaps the viewport tag for its own, without viewport-fit=cover. On a
+  // home screen app iOS then resizes the page while it runs and the buttons end
+  // up drawn lower than where they react.
+  var content = Object.getOwnPropertyDescriptor(HTMLMetaElement.prototype, 'content');
+  Object.defineProperty(HTMLMetaElement.prototype, 'content', {
+    configurable: true,
+    enumerable: true,
+    get: content.get,
+    set: function (v) {
+      if (/width=device-width/.test(v) && !/viewport-fit/.test(v)) v += ', viewport-fit=cover';
+      content.set.call(this, v);
+    },
+  });
+  // iOS can report a page shorter than the screen here; Flutter must measure the
+  // same box that receives the touches.
+  if (navigator.standalone) {
+    document.documentElement.classList.add('gm-app');
+    Object.defineProperty(document.documentElement, 'clientHeight', {
+      configurable: true,
+      get: function () { return Math.round(document.body.getBoundingClientRect().height); },
+    });
+  }
+  // Closing the keyboard can leave the page scrolled a little.
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', function () {
+      if (window.visualViewport.height > window.innerHeight - 80 && (window.scrollY || window.visualViewport.offsetTop)) window.scrollTo(0, 0);
+    });
+  }
+
   // ---- start
   function startApp() {
     var s = document.createElement('script');

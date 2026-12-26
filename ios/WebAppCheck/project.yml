@@ -1,0 +1,19 @@
+name: WebAppCheck
+options: { bundleIdPrefix: com.gymmane.check }
+settings: { CODE_SIGNING_ALLOWED: "NO", GENERATE_INFOPLIST_FILE: "YES", SWIFT_VERSION: "5.0" }
+targets:
+  Host:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [App]
+  Tests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Tests]
+    dependencies: [{ target: Host }]
+schemes:
+  Tests:
+    build: { targets: { Host: all, Tests: [test] } }
+    test: { targets: [Tests] }

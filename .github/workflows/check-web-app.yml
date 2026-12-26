@@ -1,0 +1,66 @@
+name: Check home screen app in the simulator
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix-home-screen-taps]
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.41.9'
+
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: node scripts/build_web.mjs /
+      - name: Prepare the version before and after
+        run: |
+          git fetch -q origin main
+          mkdir -p check/after check/before
+          cp -R build/web/ check/after/ && cp -R build/web/ check/before/
+          git show origin/main:web/gm_boot.js > check/before/gm_boot.js
+          git show origin/main:web/index.html | sed 's#\$FLUTTER_BASE_HREF#/#' > check/before/index.html
+          cat > dbg.html <<'HTML'
+          <script>(function(){var d=document.createElement('pre');d.style.cssText='position:fixed;left:8px;top:120px;z-index:99;color:#0f0;font:11px monospace;pointer-events:none;margin:0';document.body.appendChild(d);var t='';
+          ['touchstart'].forEach(function(e){window.addEventListener(e,function(x){var p=x.touches[0];t+='\ntouch y='+Math.round(p.clientY)+' '+x.target.nodeName},{capture:true,passive:true})});
+          setInterval(function(){var v=visualViewport,b=document.body.getBoundingClientRect(),f=document.querySelector('flutter-view'),r=f&&f.getBoundingClientRect(),m=document.querySelector('meta[name=viewport]');
+          d.textContent='screen '+screen.height+' inner '+innerHeight+' client '+document.documentElement.clientHeight+' vv '+Math.round(v.height)+'+'+v.offsetTop+'\nbody '+b.top+'..'+b.bottom+' view '+(r?r.top+'..'+r.bottom:'-')+'\nsafe '+gmSafeArea('Top')+'/'+gmSafeArea('Bottom')+' standalone '+navigator.standalone+'\n'+(m?m.content:'')+t},500)})();</script>
+          HTML
+          for v in before after; do
+            python3 - "$v" <<'PY'
+          import sys
+          v=sys.argv[1]; p=f'check/{v}/index.html'; s=open(p).read()
+          s=s.replace('</body>',open('dbg.html').read()+'</body>').replace('app-title" content="GymMane"',f'app-title" content="Gym{v}"')
+          open(p,'w').write(s)
+          m=f'check/{v}/manifest.json'; s=open(m).read().replace('"GymMane"',f'"Gym{v}"'); open(m,'w').write(s)
+          PY
+          done
+      - name: Try it on a simulated iPhone
+        run: |
+          (cd check/after && python3 -m http.server 8123 >/dev/null 2>&1 &)
+          (cd check/before && python3 -m http.server 8124 >/dev/null 2>&1 &)
+          brew install -q xcodegen
+          cd ios/WebAppCheck && xcodegen
+          xcrun simctl list runtimes | grep iOS
+          id=$(xcrun simctl list devices available | grep 'iPhone.*Pro Max' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
+          xcodebuild test -project WebAppCheck.xcodeproj -scheme Tests -destination "id=$id" -resultBundlePath out.xcresult 2>&1 | tail -40
+          mkdir -p shots && xcrun xcresulttool export attachments --path out.xcresult --output-path shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-app-check
+          path: ios/WebAppCheck/shots
