@@ -13,6 +13,7 @@ import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
 import '../widgets/home_widget_views.dart';
 import '../widgets/nutrition_art.dart';
+import 'home_widget_bridge.dart';
 
 typedef WidgetRender = Future<void> Function(Widget view, String key, Size size);
 
@@ -68,6 +69,7 @@ class NutritionWidgets {
   static Future<void> takePending() async {
     if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return;
     try {
+      await HomeWidgetBridge.ensureGroup();
       final raw = await HomeWidget.getWidgetData<String>(_pendingKey);
       if (raw == null || raw.isEmpty) return;
       await HomeWidget.saveWidgetData<String>(_pendingKey, '');

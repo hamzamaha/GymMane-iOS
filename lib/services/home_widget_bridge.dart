@@ -45,6 +45,13 @@ class HomeWidgetBridge {
     }
   }
 
+  /// iOS refuses to read or write widget data until it knows the App Group.
+  static Future<void> ensureGroup() async {
+    if (!_ios || _groupReady) return;
+    await HomeWidget.setAppGroupId(await _grantedGroup());
+    _groupReady = true;
+  }
+
   static void update() {
     if (!_supported) return;
     _debounce?.cancel();
@@ -84,10 +91,7 @@ class HomeWidgetBridge {
       if (placed != null && placed.isEmpty) return;
       final installed = everyone ? null : placed;
       bool wants(String provider) => installed == null || installed.contains(provider);
-      if (_ios && !_groupReady) {
-        await HomeWidget.setAppGroupId(await _grantedGroup());
-        _groupReady = true;
-      }
+      await ensureGroup();
       final pref = fit.themePref;
       final darkColors = pref == 'amoled' ? GymColors.amoled : GymColors.dark;
       final glass = fit.widgetGlass && !_ios;
