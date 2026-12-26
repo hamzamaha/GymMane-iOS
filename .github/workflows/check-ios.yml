@@ -1,0 +1,52 @@
+name: Check iOS app in the simulator
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check-ios.yml']
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.41.9'
+
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter config --enable-swift-package-manager
+      - run: flutter pub get
+      - name: Correct the app_settings minimum iOS version
+        run: sed -i '' 's/\.iOS("12\.0")/.iOS("13.0")/' "${PUB_CACHE:-$HOME/.pub-cache}"/hosted/pub.dev/app_settings-*/ios/app_settings/Package.swift
+      - run: flutter build ios --simulator --debug
+      - name: Launch and take screenshots
+        run: |
+          mkdir -p out
+          xcrun simctl list devices available | grep iPhone
+          id=$(xcrun simctl list devices available | grep 'iPhone.*Pro Max' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" build/ios/iphonesimulator/Runner.app
+          xcrun simctl launch "$id" com.gymmane.app | tee out/launch.txt
+          sleep 45
+          xcrun simctl io "$id" screenshot out/start.png
+          xcrun simctl openurl "$id" gymmane://nfc/today || true
+          sleep 8
+          xcrun simctl io "$id" screenshot out/link.png
+          xcrun simctl spawn "$id" launchctl list | grep com.gymmane.app | tee out/running.txt
+          xcrun simctl spawn "$id" log show --last 3m --predicate 'process == "Runner"' --style compact > out/log.txt || true
+          cp ~/Library/Logs/DiagnosticReports/Runner* out/ 2>/dev/null || true
+          test -s out/running.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-check
+          path: out
