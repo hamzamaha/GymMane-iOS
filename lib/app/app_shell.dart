@@ -1601,7 +1601,7 @@ class _ServerStatus extends StatelessWidget {
       builder: (context, _) {
         final link = ServerLink.instance;
         final ok = !link.available || link.online;
-        final text = !link.available ? t.webServerLocal : (link.online ? t.webServerSaved : t.webServerOffline);
+        final text = !link.available || ServerLink.onDevice ? t.webServerLocal : (link.online ? t.webServerSaved : t.webServerOffline);
         return Padding(
           padding: const EdgeInsetsDirectional.only(start: 14, end: 8),
           child: Row(children: [

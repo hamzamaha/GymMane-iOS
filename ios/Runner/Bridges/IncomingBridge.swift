@@ -39,7 +39,10 @@ enum IncomingBridge {
 
   static func receive(url: URL) {
     if url.scheme == "gymmane" {
-      if let route = url.host, !route.isEmpty { open(route) }
+      let route = [url.host ?? "", url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))]
+        .filter { !$0.isEmpty }
+        .joined(separator: "/")
+      if !route.isEmpty { open(route) }
       return
     }
     guard let text = read(url) else { return }

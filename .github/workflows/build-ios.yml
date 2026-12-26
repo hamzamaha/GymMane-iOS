@@ -1,30 +1,29 @@
-name: Build iOS
+name: Build iOS app
 
 on:
   workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Existing release tag to attach the IPA to, e.g. v1.2.0 (leave empty to only upload the artifact)'
-        required: false
-        type: string
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'web/**', 'docs/**', '.github/workflows/web-app.yml']
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   FLUTTER_VERSION: '3.41.9'
 
 jobs:
   build:
-    name: Build unsigned IPA
     runs-on: macos-latest
-
+    timeout-minutes: 60
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -35,36 +34,30 @@ jobs:
           flutter --version
           xcodebuild -version
 
-      - name: Enable Swift Package Manager
-        run: flutter config --enable-swift-package-manager
+      - run: flutter config --enable-swift-package-manager
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
 
-      - name: Install dependencies
-        run: flutter pub get
-
-      # No signing certificate lives in this repo: the IPA is unsigned and meant
-      # for sideloading (AltStore, Sideloadly, TrollStore…) or for re-signing
-      # with your own Apple account.
-      - name: Build (no codesign)
-        run: flutter build ios --release --no-codesign
-
-      - name: Package IPA
+      # No certificate lives here. The ad-hoc signature only carries the
+      # entitlements, so the sideloading tool knows what to ask Apple for when
+      # it signs the app again with your own Apple ID.
+      - name: Attach entitlements and package
         run: |
           mkdir -p build/ipa/Payload
           cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/GymMane.app
-          cd build/ipa
-          zip -qr GymMane-unsigned.ipa Payload
-          ls -la GymMane-unsigned.ipa
+          app=build/ipa/Payload/GymMane.app
+          find "$app/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -exec codesign -f -s - {} \;
+          for appex in "$app"/PlugIns/*.appex; do
+            codesign -f -s - --entitlements ios/GymManeWidgets/GymManeWidgets.entitlements "$appex"
+          done
+          codesign -f -s - --entitlements ios/sideload/Runner.entitlements "$app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -d --entitlements - "$app"
+          test -d "$app/PlugIns/GymManeWidgets.appex" || ls "$app/PlugIns"
+          cd build/ipa && zip -qry GymMane.ipa Payload && ls -la GymMane.ipa
 
-      - name: Upload IPA artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: gymmane-ios-unsigned
-          path: build/ipa/GymMane-unsigned.ipa
+          name: GymMane-ipa
+          path: build/ipa/GymMane.ipa
           if-no-files-found: error
-
-      - name: Attach to release
-        if: github.event_name == 'workflow_dispatch' && inputs.tag != ''
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ inputs.tag }}
-          files: build/ipa/GymMane-unsigned.ipa

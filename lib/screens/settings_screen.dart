@@ -1000,7 +1000,7 @@ class SettingsScreen extends StatelessWidget {
         ];
       case 'data':
         return [
-          if (kIsWeb && ServerLink.instance.available) ...[
+          if (kIsWeb && ServerLink.instance.available && !ServerLink.onDevice) ...[
             const ServerCard(),
             const SizedBox(height: 12),
           ],

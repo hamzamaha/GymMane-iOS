@@ -2,7 +2,7 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-private let group = "group.com.gymmane.app"
+private let group = AppGroup.id
 private let pendingKey = "nutri_pending"
 private let openURL = URL(string: "gymmane://nutrition")
 

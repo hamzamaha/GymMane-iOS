@@ -1,7 +1,7 @@
 import SwiftUI
 import WidgetKit
 
-private let appGroup = "group.com.gymmane.app"
+private let appGroup = AppGroup.id
 private let darkKey = "widget_dark"
 private let themeKey = "widget_theme"
 
@@ -303,6 +303,18 @@ struct BodyWidget: Widget {
   }
 }
 
+struct MusclesWidget: Widget {
+  var body: some WidgetConfiguration {
+    StaticConfiguration(kind: "MusclesWidget", provider: ImageProvider(key: "muscles_img")) { entry in
+      ImageWidgetView(entry: entry)
+    }
+    .configurationDisplayName("widget_muscles_name")
+    .description("widget_muscles_desc")
+    .supportedFamilies([.systemLarge])
+    .edgeToEdge()
+  }
+}
+
 struct TodayWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "TodayWidget", provider: TodayProvider()) { entry in
@@ -336,11 +348,11 @@ struct GymManeWidgetBundle: WidgetBundle {
   func widgets() -> some Widget {
     if #available(iOS 16.2, *) {
       return WidgetBundleBuilder.buildBlock(
-        HeatmapWidget(), StatsWidget(), BodyWidget(), TodayWidget(), WeekWidget(),
+        HeatmapWidget(), StatsWidget(), BodyWidget(), MusclesWidget(), TodayWidget(), WeekWidget(),
         WaterWidget(), ProteinWidget(), KcalWidget(), WorkoutLiveActivity())
     } else {
       return WidgetBundleBuilder.buildBlock(
-        HeatmapWidget(), StatsWidget(), BodyWidget(), TodayWidget(), WeekWidget(),
+        HeatmapWidget(), StatsWidget(), BodyWidget(), MusclesWidget(), TodayWidget(), WeekWidget(),
         WaterWidget(), ProteinWidget(), KcalWidget())
     }
   }

@@ -494,7 +494,8 @@ class SnowLayerState extends State<SnowLayer> with SingleTickerProviderStateMixi
   bool _listening = false;
 
   void _listen(bool on) {
-    if (on == _listening || kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    if (on == _listening || kIsWeb) return;
+    if (defaultTargetPlatform != TargetPlatform.android && defaultTargetPlatform != TargetPlatform.iOS) return;
     _listening = on;
     if (on) {
       _shakes.setMethodCallHandler((call) async {

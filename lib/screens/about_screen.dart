@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../catalog/exercise_catalog.dart';
 import '../l10n/l10n.dart';
+import '../services/server/server_link.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
@@ -60,7 +61,7 @@ class AboutScreen extends StatelessWidget {
         const SizedBox(height: 12),
         for (final (icon, title, why) in [
           (PhosphorIconsRegular.gift, t.freeForever, t.freeForeverWhy),
-          kIsWeb
+          kIsWeb && !ServerLink.onDevice
               ? (PhosphorIconsRegular.hardDrives, t.webOwnServer, t.webOwnServerWhy)
               : (PhosphorIconsRegular.wifiSlash, t.fullyOffline, t.fullyOfflineWhy),
           (PhosphorIconsRegular.export, t.yoursToTake, t.yoursToTakeWhy),

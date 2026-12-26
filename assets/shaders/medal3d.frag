@@ -34,10 +34,17 @@ const float VIEW = 0.30;
 float mapFlip = 0.0;
 float textFlip = 0.0;
 
-vec4 sampleAt(sampler2D s, vec2 uv) {
-  uv.y = mix(uv.y, 1.0 - uv.y, mapFlip);
-  return texture(s, uv);
+// Written out: the web shader compiler has no transpose().
+mat3 flipped(mat3 m) {
+  return mat3(m[0][0], m[1][0], m[2][0], m[0][1], m[1][1], m[2][1], m[0][2], m[1][2], m[2][2]);
 }
+
+vec2 mapUv(vec2 uv) {
+  return vec2(uv.x, mix(uv.y, 1.0 - uv.y, mapFlip));
+}
+
+// Macros, not functions: on the web a sampler can't be passed to a function.
+#define sampleAt(s, uv) texture(s, mapUv(uv))
 
 vec2 frontUv(vec2 xy) {
   return vec2(0.5 + xy.x / SPAN, 0.5 - xy.y / SPAN);
@@ -51,15 +58,22 @@ vec2 panel(vec2 uv, float col, float row) {
   return vec2((clamp(uv.x, 0.003, 0.997) + col) / 2.0, (clamp(uv.y, 0.003, 0.997) + row) / 2.0);
 }
 
-vec2 normalTap(sampler2D s, vec2 uv) {
-  vec2 a = vec2(clamp(uv.x, 0.003, 0.997) * 0.5, clamp(uv.y, 0.003, 0.997));
-  return vec2(sampleAt(s, a).r, sampleAt(s, a + vec2(0.5, 0.0)).r);
+vec2 tapUv(vec2 uv) {
+  return vec2(clamp(uv.x, 0.003, 0.997) * 0.5, clamp(uv.y, 0.003, 0.997));
 }
 
-vec2 normalAt(sampler2D s, vec2 uv, float texel) {
+#define normalTap(s, uv) vec2(sampleAt(s, tapUv(uv)).r, sampleAt(s, tapUv(uv) + vec2(0.5, 0.0)).r)
+
+vec2 frontNormal(vec2 uv, float texel) {
   vec2 o = vec2(texel, texel * 0.4);
-  return 0.25 * (normalTap(s, uv + o) + normalTap(s, uv - o)
-               + normalTap(s, uv + vec2(-o.y, o.x)) + normalTap(s, uv - vec2(-o.y, o.x)));
+  return 0.25 * (normalTap(uFrontNormal, uv + o) + normalTap(uFrontNormal, uv - o)
+               + normalTap(uFrontNormal, uv + vec2(-o.y, o.x)) + normalTap(uFrontNormal, uv - vec2(-o.y, o.x)));
+}
+
+vec2 backNormal(vec2 uv, float texel) {
+  vec2 o = vec2(texel, texel * 0.4);
+  return 0.25 * (normalTap(uBackNormal, uv + o) + normalTap(uBackNormal, uv - o)
+               + normalTap(uBackNormal, uv + vec2(-o.y, o.x)) + normalTap(uBackNormal, uv - vec2(-o.y, o.x)));
 }
 
 float frontPanel(vec2 xy, float col, float row) {
@@ -197,7 +211,7 @@ vec3 shade(vec3 p, vec3 d, mat3 toObj, mat3 toView, inout float edgy) {
   vec3 base = toLinear((front ? sampleAt(uFrontColor, cuv) : sampleAt(uBackColor, cuv)).rgb);
   vec3 shotC = (front ? sampleAt(uFrontBeauty, tuv) : sampleAt(uBackBeauty, tuv)).rgb;
   vec2 pxy = p.xy;
-  vec2 nraw = front ? normalAt(uFrontNormal, frontUv(pxy), 0.9 / 640.0) : normalAt(uBackNormal, backUv(pxy), 0.9 / 400.0);
+  vec2 nraw = front ? frontNormal(frontUv(pxy), 0.9 / 640.0) : backNormal(backUv(pxy), 0.9 / 400.0);
   float rough = front ? frontPanel(inner, 1.0, 0.0) : backPanel(inner, 1.0, 0.0);
   float code = front ? frontPanel(inner, 1.0, 1.0) : backPanel(inner, 1.0, 1.0);
 
@@ -335,7 +349,7 @@ void main() {
   float ct = cos(-uTilt), st = sin(-uTilt);
   mat3 toObj = mat3(ca, 0.0, -sa, 0.0, 1.0, 0.0, sa, 0.0, ca)
              * mat3(1.0, 0.0, 0.0, 0.0, ct, st, 0.0, -st, ct);
-  mat3 toView = transpose(toObj);
+  mat3 toView = flipped(toObj);
   vec3 o = toObj * ro;
   vec3 d = toObj * normalize(vec3(uv * VIEW * uZoom, -1.0));
 

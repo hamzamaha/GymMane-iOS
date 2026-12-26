@@ -16,8 +16,15 @@ enum DeviceBridge {
         case "maxRefresh":
           result(Double(UIScreen.main.maximumFramesPerSecond))
         case "groupDir":
-          result(FileManager.default
-            .containerURL(forSecurityApplicationGroupIdentifier: "group.com.gymmane.app")?.path)
+          result(AppGroup.directory?.path)
+        case "groupId":
+          result(AppGroup.id)
+        case "restSound":
+          let path = (call.arguments as? [String: Any])?["path"] as? String ?? ""
+          DispatchQueue.global(qos: .userInitiated).async {
+            let name = NotificationSound.prepare(path)
+            DispatchQueue.main.async { result(name) }
+          }
         case "setHighRefresh":
           result(nil)
         default:

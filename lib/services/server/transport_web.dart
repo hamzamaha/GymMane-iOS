@@ -7,6 +7,45 @@ import 'transport.dart';
 
 bool get transportAvailable => true;
 
+@JS('gmOnDevice')
+external JSBoolean? get _onDevice;
+
+@JS('gmSafeArea')
+external JSNumber _safeArea(JSString side);
+
+@JS('gmKeepAwake')
+external void _keepAwake(JSBoolean on);
+
+@JS('gmPlay')
+external void _play(JSUint8Array bytes, JSNumber volume);
+
+@JS('gmStop')
+external void _stop();
+
+@JS('gmShare')
+external JSBoolean _share(JSString name, JSUint8Array bytes, JSString mime);
+
+/// True when the data lives on this device (web/sw.js) instead of on a server.
+final bool onDevice = _onDevice?.toDart ?? false;
+
+({double left, double top, double right, double bottom}) get safeArea {
+  if (!onDevice) return (left: 0, top: 0, right: 0, bottom: 0);
+  double side(String name) => _safeArea(name.toJS).toDartDouble;
+  return (left: side('Left'), top: side('Top'), right: side('Right'), bottom: side('Bottom'));
+}
+
+void keepAwake(bool on) {
+  if (onDevice) _keepAwake(on.toJS);
+}
+
+void playSound(Uint8List bytes, {double volume = 1}) {
+  if (onDevice) _play(bytes.toJS, volume.toJS);
+}
+
+void stopSound() {
+  if (onDevice) _stop();
+}
+
 String _url(String path) => Uri.parse(web.document.baseURI).resolve(path).toString();
 
 String? get personName {
@@ -61,6 +100,7 @@ void beforeLeave(void Function() callback) {
 }
 
 void download(String name, Uint8List bytes, String mime) {
+  if (onDevice && _share(name.toJS, bytes.toJS, mime.toJS).toDart) return;
   final blob = web.Blob([bytes.toJS].toJS, web.BlobPropertyBag(type: mime));
   final url = web.URL.createObjectURL(blob);
   final a = web.HTMLAnchorElement()

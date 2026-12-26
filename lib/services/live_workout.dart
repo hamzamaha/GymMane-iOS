@@ -23,7 +23,7 @@ class LiveWorkout {
 
   static Future<void> sync() async {
     if (!_supported) return;
-    if (onAndroid) await _live.listen(_act, replayPending);
+    if (onMobile) await _live.listen(_act, replayPending);
     await _live.run(_push);
   }
 
@@ -102,6 +102,13 @@ class LiveWorkout {
           'restEnd': resting ? restEnd.millisecondsSinceEpoch : null,
           'restLabel': fit.session?.restSwitch == true ? t.switchSides : t.liveResting,
           'paused': paused,
+          'progress': position,
+          'actions': [
+            for (final (id, label) in actions) {'id': id, 'label': label},
+          ],
+          'afterRest': [
+            for (final (id, label) in actionsFor(false)) {'id': id, 'label': label},
+          ],
         });
       } catch (e) {
         _live.forget();

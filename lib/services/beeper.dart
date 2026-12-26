@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'headphones.dart';
+import 'server/transport_stub.dart' if (dart.library.js_interop) 'server/transport_web.dart' as net;
 
 class Beeper {
   Beeper._();
@@ -115,6 +116,7 @@ class Beeper {
     if (kIsWeb) {
       final bytes = kind == _TickKind.go ? _goBytes : _tickBytes;
       if (bytes == null) return;
+      if (net.onDevice) return net.playSound(bytes);
       try {
         await _player!.stop();
         await _player!.play(BytesSource(bytes, mimeType: 'audio/wav'), volume: 1);

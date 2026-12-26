@@ -14,12 +14,14 @@ import 'package:share_plus/share_plus.dart';
 
 import '../l10n/l10n.dart';
 import '../models/workout.dart';
+import '../services/file_share.dart';
 import '../services/gallery.dart';
 import '../services/instagram_story.dart';
 import '../services/video_export.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../widgets/local_image.dart';
 import '../widgets/app_icon_sheet.dart' show FadedStrip;
 import '../widgets/color_pick_sheet.dart';
 import '../widgets/liquid_notch.dart';
@@ -416,10 +418,7 @@ class _StickerEditorState extends State<StickerEditor> with SingleTickerProvider
       ? _runVideo((path) => SharePlus.instance.share(
           ShareParams(files: [XFile(path, mimeType: 'video/mp4')], subject: 'GymMane')))
       : _run((png) async {
-        final dir = await getTemporaryDirectory();
-        final file = File('${dir.path}/gymmane-sticker.png');
-        await file.writeAsBytes(png, flush: true);
-        await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], subject: 'GymMane'));
+        await shareFile('gymmane-sticker.png', png, mime: 'image/png', subject: 'GymMane');
       });
 
   Future<void> _save() => _video
@@ -553,7 +552,7 @@ class _StickerEditorState extends State<StickerEditor> with SingleTickerProvider
               fit: StackFit.expand,
               children: [
                 if (_photo != null)
-                  Image.file(_photo!, fit: BoxFit.cover)
+                  Image(image: localImage(_photo!.path), fit: BoxFit.cover)
                 else if (_video)
                   const ColoredBox(color: Color(0xFF0E0E0E)),
                 for (final (i, l) in _layers.indexed)

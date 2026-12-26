@@ -12,6 +12,7 @@ import '../models/recovery.dart';
 import 'headphones.dart';
 import 'supplement_reminder.dart';
 import 'host.dart';
+import 'server/transport_stub.dart' if (dart.library.js_interop) 'server/transport_web.dart' as net;
 
 class RestAlarm {
   RestAlarm._();
@@ -19,6 +20,7 @@ class RestAlarm {
 
   static const _id = 1001;
   static const _haptics = MethodChannel('gymmane/haptics');
+  static const _device = MethodChannel('gymmane/device');
   static final _pattern = Int64List.fromList([0, 350, 180, 350, 180, 600]);
 
   String style = 'loud';
@@ -92,7 +94,7 @@ class RestAlarm {
     presentBanner: true,
     presentList: true,
     presentSound: style != 'vibrate',
-    sound: style == 'vibrate' ? null : 'rest_over.wav',
+    sound: style == 'vibrate' ? null : _iosSound ?? 'rest_over.wav',
     interruptionLevel: InterruptionLevel.timeSensitive,
   );
 
@@ -109,6 +111,21 @@ class RestAlarm {
   AudioPlayer? _warm;
   bool _phones = false;
   String? customSoundPath;
+  String? _iosSound;
+
+  Future<void> _prepareIosSound() async {
+    if (!onIOS) return;
+    final path = customSoundPath;
+    if (path == null || path.isEmpty) {
+      _iosSound = null;
+      return;
+    }
+    try {
+      _iosSound = await _device.invokeMethod<String>('restSound', {'path': path});
+    } catch (_) {
+      _iosSound = null;
+    }
+  }
 
   Source get _source {
     final p = customSoundPath;
@@ -180,7 +197,7 @@ class RestAlarm {
           ),
           iOS: AudioContextIOS(
             category: loud ? AVAudioSessionCategory.playback : AVAudioSessionCategory.ambient,
-            options: const {},
+            options: loud ? const {AVAudioSessionOptions.duckOthers} : const {},
           ),
         );
       await player.setAudioContext(context);
@@ -244,7 +261,7 @@ class RestAlarm {
   Future<void> fireNow() async {
     final visible = WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     final custom = customSoundPath?.isNotEmpty ?? false;
-    if (_ready && !visible && !custom && onAndroid) {
+    if (_ready && !visible && (onIOS || (!custom && onAndroid))) {
       _generation++;
       return;
     }
@@ -289,7 +306,14 @@ class RestAlarm {
     }
   }
 
+  Uint8List? _webSound;
+
   Future<void> _sound(AudioPlayer player) async {
+    if (net.onDevice) {
+      _webSound ??= (await rootBundle.load('assets/audio/rest_over.wav')).buffer.asUint8List();
+      net.playSound(_webSound!);
+      return;
+    }
     await _applyAudioContext();
     await player.stop();
     final warm = _warm;
@@ -328,6 +352,7 @@ class RestAlarm {
   }
 
   Future<void> stopSound() async {
+    if (net.onDevice) return net.stopSound();
     try {
       await _player?.stop();
     } catch (_) {}
@@ -338,6 +363,7 @@ class RestAlarm {
     final mine = ++_generation;
 
     await ensurePermission();
+    await _prepareIosSound();
     if (mine != _generation) return;
     await _clear();
     if (mine != _generation) return;

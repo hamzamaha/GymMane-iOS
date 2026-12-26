@@ -27,7 +27,7 @@ class AutoBackup extends ChangeNotifier {
   static const prefix = syncPrefix;
   static const keepOptions = [1, 3, 5, 10, 20];
 
-  bool get supported => !kIsWeb && Platform.isAndroid;
+  bool get supported => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
   AutoBackupMode mode = AutoBackupMode.off;
   String folderUri = '';

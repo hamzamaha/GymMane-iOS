@@ -6,7 +6,7 @@ import WidgetKit
 struct WorkoutLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
-      LockScreenView(state: context.state)
+      LockScreenView(state: context.state, stale: context.isStale)
         .activityBackgroundTint(LiveColors.card)
         .activitySystemActionForegroundColor(LiveColors.text)
     } dynamicIsland: { context in
@@ -16,7 +16,7 @@ struct WorkoutLiveActivity: Widget {
             .padding(.leading, 4)
         }
         DynamicIslandExpandedRegion(.trailing) {
-          TrailingStatus(state: context.state, font: .system(size: 22, weight: .bold, design: .rounded))
+          TrailingStatus(state: context.state, stale: context.isStale, font: .system(size: 22, weight: .bold, design: .rounded))
             .padding(.trailing, 4)
         }
         DynamicIslandExpandedRegion(.center) {
@@ -32,14 +32,17 @@ struct WorkoutLiveActivity: Widget {
           }
         }
         DynamicIslandExpandedRegion(.bottom) {
-          ExerciseProgress(index: context.state.index, total: context.state.total)
-            .padding(.horizontal, 4)
-            .padding(.top, 2)
+          VStack(spacing: 8) {
+            ExerciseProgress(index: context.state.index, total: context.state.total)
+            LiveActionRow(state: context.state, stale: context.isStale)
+          }
+          .padding(.horizontal, 4)
+          .padding(.top, 2)
         }
       } compactLeading: {
         LiveIcon(size: 22)
       } compactTrailing: {
-        TrailingStatus(state: context.state, font: .system(size: 13, weight: .semibold, design: .rounded))
+        TrailingStatus(state: context.state, stale: context.isStale, font: .system(size: 13, weight: .semibold, design: .rounded))
           .frame(maxWidth: 52)
       } minimal: {
         LiveIcon(size: 20)
@@ -52,6 +55,7 @@ struct WorkoutLiveActivity: Widget {
 @available(iOS 16.2, *)
 struct LockScreenView: View {
   let state: WorkoutActivityAttributes.ContentState
+  let stale: Bool
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
@@ -68,17 +72,49 @@ struct LockScreenView: View {
             .lineLimit(1)
         }
         Spacer(minLength: 8)
-        TrailingStatus(state: state, font: .system(size: 24, weight: .bold, design: .rounded))
+        TrailingStatus(state: state, stale: stale, font: .system(size: 24, weight: .bold, design: .rounded))
       }
       ExerciseProgress(index: state.index, total: state.total)
+      LiveActionRow(state: state, stale: stale)
     }
-    .padding(16)
+    .padding(14)
+  }
+}
+
+@available(iOS 16.2, *)
+struct LiveActionRow: View {
+  let state: WorkoutActivityAttributes.ContentState
+  let stale: Bool
+
+  private var shown: [WorkoutLiveAction] {
+    let rested = stale || (state.restEnd.map { $0 <= Date() } ?? false)
+    return rested && !state.paused ? state.afterRest : state.actions
+  }
+
+  var body: some View {
+    if #available(iOS 17.0, *), !shown.isEmpty {
+      HStack(spacing: 8) {
+        ForEach(shown) { action in
+          Button(intent: WorkoutActionIntent(action: action.id)) {
+            Text(action.label)
+              .font(.system(size: 13, weight: .semibold))
+              .foregroundColor(LiveColors.text)
+              .lineLimit(1)
+              .minimumScaleFactor(0.7)
+              .frame(maxWidth: .infinity, minHeight: 32)
+              .background(LiveColors.track, in: Capsule())
+          }
+          .buttonStyle(.plain)
+        }
+      }
+    }
   }
 }
 
 @available(iOS 16.2, *)
 struct TrailingStatus: View {
   let state: WorkoutActivityAttributes.ContentState
+  let stale: Bool
   let font: Font
 
   var body: some View {
@@ -86,7 +122,7 @@ struct TrailingStatus: View {
       Image(systemName: "pause.fill")
         .font(font)
         .foregroundColor(LiveColors.secondary)
-    } else if let end = state.restEnd, end > Date() {
+    } else if let end = state.restEnd, !stale, end > Date() {
       VStack(alignment: .trailing, spacing: 0) {
         Text(timerInterval: Date()...end, countsDown: true)
           .font(font)

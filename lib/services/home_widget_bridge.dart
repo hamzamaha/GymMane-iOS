@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:home_widget/home_widget.dart';
 
@@ -35,6 +36,14 @@ class HomeWidgetBridge {
   static Future<void>? _job;
   static String? _allPainted;
   static final Set<String> _forced = {};
+
+  static Future<String> _grantedGroup() async {
+    try {
+      return await const MethodChannel('gymmane/device').invokeMethod<String>('groupId') ?? appGroup;
+    } catch (_) {
+      return appGroup;
+    }
+  }
 
   static void update() {
     if (!_supported) return;
@@ -76,7 +85,7 @@ class HomeWidgetBridge {
       final installed = everyone ? null : placed;
       bool wants(String provider) => installed == null || installed.contains(provider);
       if (_ios && !_groupReady) {
-        await HomeWidget.setAppGroupId(appGroup);
+        await HomeWidget.setAppGroupId(await _grantedGroup());
         _groupReady = true;
       }
       final pref = fit.themePref;
@@ -101,7 +110,7 @@ class HomeWidgetBridge {
       final bodySize = _ios ? const Size(320, 336) : const Size(320, 220);
       final todaySize = _ios ? const Size(155, 155) : const Size(120, 120);
       const weekSize = Size(320, 150);
-      const musclesSize = Size(320, 220);
+      final musclesSize = _ios ? const Size(320, 336) : const Size(320, 220);
       final week = [for (var i = 0; i < 7; i++) fit.isDayDone(i) && !fit.isDayPartial(i)];
       final levels = fit.heatmapWeeksFor(26);
       final heat = fit.muscleHeatOver(bodyDays);
@@ -148,13 +157,12 @@ class HomeWidgetBridge {
                 framed: framed,
               ),
         ),
-        if (!_ios)
-          (
-            'MusclesWidgetProvider',
-            musclesKey,
-            musclesSize,
-            (gc) => MusclesWidgetView(gc: gc, rows: fit.muscleProgress(7), size: musclesSize, framed: framed),
-          ),
+        (
+          'MusclesWidgetProvider',
+          musclesKey,
+          musclesSize,
+          (gc) => MusclesWidgetView(gc: gc, rows: fit.muscleProgress(7), size: musclesSize, framed: framed),
+        ),
         (
           'TodayWidgetProvider',
           todayKey,
@@ -262,13 +270,17 @@ class HomeWidgetBridge {
         ('TodayWidgetProvider', 'TodayWidget'),
         ('StatsWidgetProvider', 'StatsWidget'),
         ('WeekWidgetProvider', 'WeekWidget'),
+        ('MusclesWidgetProvider', 'MusclesWidget'),
       ]) {
         if (wants(android)) await _reload(android, ios);
       }
       if (!_ios) {
-        if (wants('MusclesWidgetProvider')) await _reload('MusclesWidgetProvider', 'MusclesWidgetProvider');
         for (final android in NutritionWidgets.providers) {
           if (wants(android)) await _reload(android, android);
+        }
+      } else {
+        for (final kind in const ['WaterWidget', 'ProteinWidget', 'KcalWidget']) {
+          await _reload(kind, kind);
         }
       }
     } catch (e) {

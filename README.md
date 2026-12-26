@@ -1,3 +1,5 @@
+> **iPhone port, based on GymMane by InlitX.** How to install it: [IPHONE.md](IPHONE.md). Unofficial.
+
 <div align="center">
 
 <img src="docs/screenshots/banner-en.png" alt="GymMane — Lift. Log it. Grow." width="860" />

@@ -7,6 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6F1A0000C0DE000000000301 /* BackupBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1A0000C0DE000000000300 /* BackupBridge.swift */; };
+		6F1A0000C0DE000000000303 /* Presenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1A0000C0DE000000000302 /* Presenter.swift */; };
+		6F1A0000C0DE000000000305 /* ShakeBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1A0000C0DE000000000304 /* ShakeBridge.swift */; };
+		6F1A0000C0DE000000000307 /* SoundBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1A0000C0DE000000000306 /* SoundBridge.swift */; };
+		6F1A0000C0DE000000000309 /* StrapBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1A0000C0DE000000000308 /* StrapBridge.swift */; };
+		6F1A0000C0DE00000000030B /* VideoBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1A0000C0DE00000000030A /* VideoBridge.swift */; };
+		6F1A0000C0DE00000000030D /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1A0000C0DE00000000030C /* AppGroup.swift */; };
+		6F1A0000C0DE00000000030E /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1A0000C0DE00000000030C /* AppGroup.swift */; };
+		6F1A0000C0DE000000000310 /* WorkoutActionIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1A0000C0DE00000000030F /* WorkoutActionIntent.swift */; };
+		6F1A0000C0DE000000000311 /* WorkoutActionIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1A0000C0DE00000000030F /* WorkoutActionIntent.swift */; };
 		6F1A0000C0DE000000000060 /* Bridges.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1A0000C0DE000000000050 /* Bridges.swift */; };
 		6F1A0000C0DE000000000061 /* GalleryBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1A0000C0DE000000000051 /* GalleryBridge.swift */; };
 		6F1A0000C0DE000000000062 /* ScreenBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1A0000C0DE000000000052 /* ScreenBridge.swift */; };
@@ -80,6 +90,14 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		6F1A0000C0DE000000000300 /* BackupBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupBridge.swift; sourceTree = "<group>"; };
+		6F1A0000C0DE000000000302 /* Presenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Presenter.swift; sourceTree = "<group>"; };
+		6F1A0000C0DE000000000304 /* ShakeBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShakeBridge.swift; sourceTree = "<group>"; };
+		6F1A0000C0DE000000000306 /* SoundBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundBridge.swift; sourceTree = "<group>"; };
+		6F1A0000C0DE000000000308 /* StrapBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrapBridge.swift; sourceTree = "<group>"; };
+		6F1A0000C0DE00000000030A /* VideoBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoBridge.swift; sourceTree = "<group>"; };
+		6F1A0000C0DE00000000030C /* AppGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroup.swift; sourceTree = "<group>"; };
+		6F1A0000C0DE00000000030F /* WorkoutActionIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutActionIntent.swift; sourceTree = "<group>"; };
 		6F1A0000C0DE000000000050 /* Bridges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bridges.swift; sourceTree = "<group>"; };
 		6F1A0000C0DE000000000051 /* GalleryBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryBridge.swift; sourceTree = "<group>"; };
 		6F1A0000C0DE000000000052 /* ScreenBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenBridge.swift; sourceTree = "<group>"; };
@@ -195,6 +213,12 @@
 				6F1A0000C0DE000000000220 /* AppIconBridge.swift */,
 				6F1A0000C0DE000000000056 /* IncomingBridge.swift */,
 				6F1A0000C0DE000000000057 /* HealthBridge.swift */,
+				6F1A0000C0DE000000000300 /* BackupBridge.swift */,
+				6F1A0000C0DE000000000302 /* Presenter.swift */,
+				6F1A0000C0DE000000000304 /* ShakeBridge.swift */,
+				6F1A0000C0DE000000000306 /* SoundBridge.swift */,
+				6F1A0000C0DE000000000308 /* StrapBridge.swift */,
+				6F1A0000C0DE00000000030A /* VideoBridge.swift */,
 			);
 			path = Bridges;
 			sourceTree = "<group>";
@@ -288,6 +312,8 @@
 			isa = PBXGroup;
 			children = (
 				6F1A0000C0DE000000000032 /* WorkoutActivityAttributes.swift */,
+				6F1A0000C0DE00000000030C /* AppGroup.swift */,
+				6F1A0000C0DE00000000030F /* WorkoutActionIntent.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -507,6 +533,14 @@
 				6F1A0000C0DE000000000221 /* AppIconBridge.swift in Sources */,
 				6F1A0000C0DE000000000066 /* IncomingBridge.swift in Sources */,
 				6F1A0000C0DE000000000067 /* HealthBridge.swift in Sources */,
+				6F1A0000C0DE000000000301 /* BackupBridge.swift in Sources */,
+				6F1A0000C0DE000000000303 /* Presenter.swift in Sources */,
+				6F1A0000C0DE000000000305 /* ShakeBridge.swift in Sources */,
+				6F1A0000C0DE000000000307 /* SoundBridge.swift in Sources */,
+				6F1A0000C0DE000000000309 /* StrapBridge.swift in Sources */,
+				6F1A0000C0DE00000000030B /* VideoBridge.swift in Sources */,
+				6F1A0000C0DE00000000030D /* AppGroup.swift in Sources */,
+				6F1A0000C0DE000000000310 /* WorkoutActionIntent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -518,6 +552,8 @@
 				6F1A0000C0DE000000000036 /* WorkoutLiveActivity.swift in Sources */,
 				6F1A0000C0DE000000000040 /* NutritionWidgets.swift in Sources */,
 				6F1A0000C0DE000000000034 /* WorkoutActivityAttributes.swift in Sources */,
+				6F1A0000C0DE00000000030E /* AppGroup.swift in Sources */,
+				6F1A0000C0DE000000000311 /* WorkoutActionIntent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

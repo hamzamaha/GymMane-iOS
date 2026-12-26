@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import '../services/server/transport_stub.dart' if (dart.library.js_interop) '../services/server/transport_web.dart' as net;
 import '../l10n/l10n.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
@@ -58,7 +59,7 @@ class _GymManeAppState extends State<GymManeApp> {
           GlobalCupertinoLocalizations.delegate,
         ],
         builder: (context, child) {
-          final media = MediaQuery.of(context);
+          final media = _clearOfNotch(MediaQuery.of(context));
           final system = media.textScaler.clamp(maxScaleFactor: GymManeApp.maxTextScale).scale(100) / 100;
           return MediaQuery(
             data: media.copyWith(
@@ -96,6 +97,17 @@ class _ButtonNavScrim extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Flutter's web engine doesn't report the notch and the home bar.
+MediaQueryData _clearOfNotch(MediaQueryData media) {
+  if (!net.onDevice || media.viewPadding != EdgeInsets.zero) return media;
+  final s = net.safeArea;
+  final view = EdgeInsets.fromLTRB(s.left, s.top, s.right, s.bottom);
+  return media.copyWith(
+    viewPadding: view,
+    padding: view.copyWith(bottom: (view.bottom - media.viewInsets.bottom).clamp(0.0, view.bottom)),
+  );
 }
 
 class _WebScroll extends MaterialScrollBehavior {

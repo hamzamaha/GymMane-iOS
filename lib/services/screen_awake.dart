@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'server/transport_stub.dart' if (dart.library.js_interop) 'server/transport_web.dart' as net;
+
 class ScreenAwake {
   ScreenAwake._();
 
@@ -51,8 +53,9 @@ class ScreenAwake {
   }
 
   static Future<void> keepOn(bool on) async {
-    if (kIsWeb || _last == on) return;
+    if (_last == on) return;
     _last = on;
+    if (kIsWeb) return net.keepAwake(on);
     try {
       await _channel.invokeMethod<void>('keepOn', {'on': on});
     } catch (e) {

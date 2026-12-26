@@ -26,6 +26,9 @@ class ServerLink extends ChangeNotifier {
 
   static String? get person => kIsWeb ? net.personName : null;
 
+  /// The web app keeps its data on this device and there is no server to talk about.
+  static bool get onDevice => net.onDevice;
+
   void signOut() => net.signOut();
 
   Future<void> connect() async {

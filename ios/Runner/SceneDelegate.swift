@@ -2,6 +2,30 @@ import Flutter
 import UIKit
 
 class SceneDelegate: FlutterSceneDelegate {
+  private var grace = UIBackgroundTaskIdentifier.invalid
+
+  /// A little extra time after leaving, so an automatic backup can finish.
+  override func sceneDidEnterBackground(_ scene: UIScene) {
+    super.sceneDidEnterBackground(scene)
+    endGrace()
+    grace = UIApplication.shared.beginBackgroundTask { [weak self] in self?.endGrace() }
+    let mine = grace
+    DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in
+      if self?.grace == mine { self?.endGrace() }
+    }
+  }
+
+  override func sceneWillEnterForeground(_ scene: UIScene) {
+    super.sceneWillEnterForeground(scene)
+    endGrace()
+  }
+
+  private func endGrace() {
+    guard grace != .invalid else { return }
+    UIApplication.shared.endBackgroundTask(grace)
+    grace = .invalid
+  }
+
   override func scene(
     _ scene: UIScene,
     willConnectTo session: UISceneSession,

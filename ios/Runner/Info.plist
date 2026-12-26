@@ -88,7 +88,13 @@
 	<key>NSHealthShareUsageDescription</key>
 	<string>GymMane reads your steps, sleep and heart data from Health to show them next to your training.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>GymMane saves your finished workouts to Health.</string>
+	<string>GymMane saves your finished workouts and meals to Health.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>GymMane connects to your heart rate strap to show your pulse while you train.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-central</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>GymMane uses the camera to take your progress photos.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
